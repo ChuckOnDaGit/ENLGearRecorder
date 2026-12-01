@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 import textwrap
 import traceback
 import gspread
@@ -54,7 +54,7 @@ def get_gsheet_spreadsheet(sheet_name):
         )
 
 
-def save_gear_to_gsheet(sheet_name, gear_tab_name, gear_used, used_by, event_used):
+def save_gear_to_gsheet(sheet_name, gear_tab_name, usage_date, gear_used, used_by, event_used):
     try:
         spreadsheet, err = get_gsheet_spreadsheet(sheet_name)
         if err:
@@ -70,18 +70,23 @@ def save_gear_to_gsheet(sheet_name, gear_tab_name, gear_used, used_by, event_use
         if len(gear_sheet.get_all_values()) == 0:
             gear_sheet.append_row(
                 [
-                    "Date & Time",
+                    "Usage Date",
                     "Gear Used",
                     "Used By",
                     "Event Used At",
+                    "Logged At (Timestamp)",
                 ]
             )
 
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        gear_sheet.append_row([timestamp, gear_used, used_by, event_used])
+        logged_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        formatted_date = usage_date.strftime("%Y-%m-%d")
+
+        gear_sheet.append_row(
+            [formatted_date, gear_used, used_by, event_used, logged_timestamp]
+        )
         return (
             True,
-            f"Logged in '{gear_tab_name}' at {timestamp}!",
+            f"Logged in '{gear_tab_name}' for {formatted_date}!",
         )
 
     except Exception as e:
@@ -90,7 +95,7 @@ def save_gear_to_gsheet(sheet_name, gear_tab_name, gear_used, used_by, event_use
 
 
 st.title("⚙️ Camera Gear Log")
-st.caption("Record gear usage with automatic date and time.")
+st.caption("Record gear usage with date selection and automatic timestamping.")
 
 google_sheet_title = st.text_input(
     "Google Sheet File Name", value="Gear Log"
@@ -100,29 +105,33 @@ with st.form("gear_tracker_form", clear_on_submit=True):
     gear_tab_name = st.text_input(
         "Worksheet Tab Name", value="Camera Gear Log"
     )
+    usage_date = st.date_input(
+        "Date Used", value=date.today()
+    )
     gear_used = st.text_input(
         "Which gear was used?",
         placeholder="e.g., Sony A7 III + 50mm Lens, Tripod",
     )
     used_by = st.text_input(
         "Who used it?",
-        placeholder="e.g., Saketh",
+        placeholder="e.g., Anjana Sharma",
     )
     event_used = st.text_input(
         "What event was it used at?",
-        placeholder="e.g., Meetup 2026",
+        placeholder="e.g., Annual Meetup 2026",
     )
 
     log_gear_btn = st.form_submit_button("⚙️ Save Gear Log", type="primary")
 
 if log_gear_btn:
     if not gear_used.strip() or not used_by.strip() or not event_used.strip():
-        st.warning("Please fill in all three fields before saving.")
+        st.warning("Please fill in all fields before saving.")
     else:
         with st.spinner("Saving to Google Sheets..."):
             success, msg = save_gear_to_gsheet(
                 google_sheet_title.strip(),
                 gear_tab_name.strip() or "Camera Gear Log",
+                usage_date,
                 gear_used.strip(),
                 used_by.strip(),
                 event_used.strip(),
