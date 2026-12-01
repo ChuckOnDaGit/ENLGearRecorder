@@ -93,7 +93,7 @@ st.title("⚙️ Camera Gear Log")
 st.caption("Record gear usage with automatic date and time.")
 
 google_sheet_title = st.text_input(
-    "Google Sheet File Name", value="Event Photographer Log"
+    "Google Sheet File Name", value="Gear Log"
 )
 
 with st.form("gear_tracker_form", clear_on_submit=True):
@@ -106,11 +106,11 @@ with st.form("gear_tracker_form", clear_on_submit=True):
     )
     used_by = st.text_input(
         "Who used it?",
-        placeholder="e.g., Anjana Sharma",
+        placeholder="e.g., Saketh",
     )
     event_used = st.text_input(
         "What event was it used at?",
-        placeholder="e.g., Annual Meetup 2026",
+        placeholder="e.g., Meetup 2026",
     )
 
     log_gear_btn = st.form_submit_button("⚙️ Save Gear Log", type="primary")
