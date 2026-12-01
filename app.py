@@ -110,15 +110,15 @@ with st.form("gear_tracker_form", clear_on_submit=True):
     )
     gear_used = st.text_input(
         "Which gear was used?",
-        placeholder="e.g., Sony A7 III + 50mm Lens, Tripod",
+        placeholder="e.g., EOS 200D + Tripod",
     )
     used_by = st.text_input(
         "Who used it?",
-        placeholder="e.g., Anjana Sharma",
+        placeholder="e.g., Rama Saketh",
     )
     event_used = st.text_input(
         "What event was it used at?",
-        placeholder="e.g., Annual Meetup 2026",
+        placeholder="e.g., Admissions Event Dec 2026",
     )
 
     log_gear_btn = st.form_submit_button("⚙️ Save Gear Log", type="primary")
